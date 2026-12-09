@@ -17,7 +17,7 @@ It assigned a COM port, but opening it failed. The experimental alternative is t
 
 **Only one driver can own the interface.** This project does not supply a signed Prolific driver, a driver installer or a method to bypass Windows security.
 
-The implemented USB transport accepts a specific HX descriptor: VID `067B`, PID `2303`, `bcdDevice=0300`, `bcdUSB=0110`, EP0 max packet size 64, interface 0 / alternate setting 0. Other bridges may share the same VID/PID and are not supported merely because they appear in Zadig.
+The implemented USB transport accepts a specific HX descriptor: VID `067B`, PID `2303`, `bcdDevice=0300`, EP0 max packet size 64, interface 0 / alternate setting 0. The observed `bcdUSB` was `0110`; code also accepts `0101`, which is not independently hardware-validated. Other bridges may share the same VID/PID and are not supported merely because they appear in Zadig.
 
 ## 2. Identify the physical keyboard
 

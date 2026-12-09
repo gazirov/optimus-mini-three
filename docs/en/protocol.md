@@ -2,6 +2,8 @@
 
 This is a working specification inferred from the historical vendor protocol document and examples. Physical display correctness is not yet demonstrated. It is not a firmware specification or a promise of compatibility with every hardware revision.
 
+![WinUSB communication path](../assets/architecture.png)
+
 ## Layers
 
 `WPF/console → DeviceSession → IDeviceTransport → simulator / COM / WinUSB-HX`
@@ -9,6 +11,36 @@ This is a working specification inferred from the historical vendor protocol doc
 WinUSB replaces the serial driver binding, not the keyboard controller. The transport configures the PL2303HX bridge; the keyboard still receives a serial byte stream at 1,000,000 baud, 8N1, without flow control.
 
 The HX setup follows the control-transaction sequence and divisor encoding described by the Linux PL2303 implementation. At 1 Mbps the seven line-coding bytes are `80 01 00 80 00 00 08`, using the HX divisor form rather than an assumed direct baud value. See `Pl2303HxProtocol.cs` for the exact transactions and descriptor checks. Bulk endpoints are discovered, not hardcoded; the observed unit used IN `83` / OUT `02`. The interrupt endpoint is UART status, **not key input or OLED telemetry**.
+
+### HX bridge initialization implemented here
+
+All setup values below are hexadecimal. Requests execute in order after validating the USB descriptor and interface. This is a description of the implementation, **not a recommendation to send vendor requests to unrelated PL2303 devices**.
+
+| Step | bmRequestType / bRequest | wValue | wIndex | Transfer |
+| --- | --- | --- | --- | --- |
+| 1 | `C0 / 01` | `8484` | `0000` | Read 1 byte |
+| 2 | `40 / 01` | `0404` | `0000` | No payload |
+| 3 | `C0 / 01` | `8484` | `0000` | Read 1 byte |
+| 4 | `C0 / 01` | `8383` | `0000` | Read 1 byte |
+| 5 | `C0 / 01` | `8484` | `0000` | Read 1 byte |
+| 6 | `40 / 01` | `0404` | `0001` | No payload |
+| 7 | `C0 / 01` | `8484` | `0000` | Read 1 byte |
+| 8 | `C0 / 01` | `8383` | `0000` | Read 1 byte |
+| 9 | `40 / 01` | `0000` | `0001` | No payload |
+| 10 | `40 / 01` | `0001` | `0000` | No payload |
+| 11 | `40 / 01` | `0002` | `0044` | HX setup |
+| 12 | `40 / 01` | `0008` | `0000` | Data-pipe reset |
+| 13 | `40 / 01` | `0009` | `0000` | Data-pipe reset |
+| 14 | `21 / 20` | `0000` | `0000` | Write line coding: `80 01 00 80 00 00 08` |
+| 15 | `21 / 22` | DTR/RTS mask | `0000` | Default `0000`; DTR bit 0, RTS bit 1 |
+| 16 | `C0 / 01` | `0080` | `0000` | Read flow-control register byte |
+| 17 | `40 / 01` | `0000` | `readByte & 0F` | Disable flow control |
+
+The divisor is 384 from a 384 MHz base (`12 MHz × 32`), giving 1,000,000 baud. This is bridge-specific encoding, not an ordinary little-endian integer 1,000,000 in the line-coding field.
+
+Descriptor checks require `067B:2303`, `bcdDevice=0300`, EP0=64 and `bcdUSB=0110` or `0101`. `0110` was recorded on the tested device; accepting `0101` in code is not independent hardware validation of that variant. Only interface 0 / alternate setting 0 is supported.
+
+Finite bulk-pipe timeouts are configured (read 100 ms, write 1,000 ms); command and partial-response deadlines are enforced separately by the session. A synchronous native control transfer already in progress may not be immediately cancellable.
 
 ## Packets
 
@@ -35,6 +67,8 @@ Screen numbers are 1–3. Hex values below are hexadecimal; brightness values ar
 | `09` | 20, 40 or 60 | Set documented brightness value |
 
 Unused fields in normal control packets are zero. No 0–100 brightness scale is established.
+
+Example: brightness 60 is decimal `60` = hex `3C`. Its packet starts `09 3C 00 00`, has 192 zero data bytes and ends in checksum `45`. An ACK is `00 45`. The OFF packet starts `03 00 00 00` and ends in `03`.
 
 ## Responses
 

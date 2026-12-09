@@ -4,6 +4,10 @@ An independent C#/.NET 10 application and diagnostic toolkit for the **Optimus m
 
 The goal is to preserve the communication work for owners of surviving hardware. This is a **research prototype, not a finished replacement for the original configurator**. It does not depend on the old x86 DLL.
 
+![Stylized illustration of the Optimus mini three OLED keypad](docs/assets/optimus-mini-three.png)
+
+*Original illustration, not a photograph or a demonstration of successful rendering on the tested units.*
+
 ## Status — read before connecting
 
 - USB communication through **WinUSB + PL2303HX**, command acknowledgements and physical key events were observed on real hardware.
@@ -12,6 +16,33 @@ The goal is to preserve the communication work for owners of surviving hardware.
 - The latest connection code requires a device-ID response to verify packet alignment. This revision is tested in software but **has not yet been validated on physical hardware**.
 
 An ACK confirms a protocol response, not a healthy OLED. Please do not interpret a successful test or the WPF preview as proof of physical display operation.
+
+## How it works
+
+![WinUSB architecture: client, session, USB transport, UART bridge and keyboard controller](docs/assets/architecture.png)
+
+The application uploads pixels to the keyboard controller; the controller drives the OLEDs and reports key events over the same serial stream. WinUSB replaces the incompatible serial-driver binding, **not** the keyboard firmware. The simulator and COM transport are alternatives to the illustrated hardware path.
+
+## Technical findings
+
+| Area | What the implementation establishes |
+| --- | --- |
+| USB bridge | Prolific PL2303HX/HXA, VID:PID **`067B:2303`**, targeted device revision `0300`; VID/PID alone is not enough |
+| Driver workaround | A modern Prolific driver assigned a COM port but blocked opening the old HXA; the WinUSB path achieved real bidirectional communication |
+| UART | **1,000,000 baud, 8N1**, no flow control; HX divisor-encoded line coding `80 01 00 80 00 00 08` |
+| USB data | Bulk endpoints discovered from descriptors; observed IN `83`, OUT `02`; interrupt status is not the key stream |
+| Packet | **197 bytes**: command + argument + big-endian offset + 192 data bytes + modulo-256 additive checksum |
+| Frame | **96 × 96**, 18,432 wire bytes, **96 row packets + show** per screen |
+| Color packing | Historical 16-bit layout; solid red `001F`, green `07E0`, blue `F800`, white `FFFF` |
+| Responses | `00 checksum` = ACK, `01 key` = key event, `02 high low` = device ID |
+| Keep-alive | Usually ping once per second; a still image does not need continuous re-upload according to the historical helper |
+| Brightness | Only **20 / 40 / 60** are documented; no established 0–100 percentage range |
+
+**A synchronization trap:** delayed ACK delivery can allow an extra zero to enter the next packet. A zero-only ping may still pass at a shifted boundary. The current connection therefore accepts the initial sync ACK's checksum as-is, then requires a **Read ID transaction with nonzero checksum `08`** before `Ready`. Failure stops the session; increasing the inter-byte delay alone is not a correctness guarantee.
+
+**What the physical tests suggest, not prove:** greenish edge lines depended on green/white pixel data and disappeared on OFF, but no full image appeared. A repeated upload did not restore the screens, and no brightness difference was noticed by eye. This is evidence of partial response, not a confirmed diagnosis of OLED burn-out.
+
+For exact USB setup transactions, image conversion and synchronization limits, see [protocol and transport notes](docs/en/protocol.md).
 
 ## Start here
 

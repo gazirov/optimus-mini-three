@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580" role="img" aria-labelledby="title desc">
+  <title id="title">Optimus mini three — three keys, three OLED displays</title>
+  <desc id="desc">Original stylized illustration of a silver three-key OLED keypad. Colored screen graphics are illustrative, not evidence of working hardware.</desc>
+  <defs>
+    <linearGradient id="case" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#132437"/><stop offset="1" stop-color="#07111f"/>
+    </linearGradient>
+  </defs>
+  <style>text { font-family: 'Segoe UI', Arial, sans-serif; }</style>
+  <rect width="1200" height="580" rx="20" fill="#f3f6fb"/>
+  <text x="60" y="65" font-size="16" font-weight="600" letter-spacing="3" fill="#2563eb">HARDWARE PRESERVATION LAB</text>
+  <text x="60" y="122" font-size="44" font-weight="700" fill="#111827">Optimus mini three</text>
+  <text x="60" y="157" font-size="20" fill="#52647b">Three physical keys. Three 96 × 96 OLED displays. One USB connection.</text>
+  <path d="M600 222 V195 Q600 180 620 180 H1080" fill="none" stroke="#64748b" stroke-width="9"/>
+  <ellipse cx="600" cy="468" rx="430" ry="23" fill="#dbe3ee"/>
+  <rect x="162" y="243" width="876" height="219" rx="40" fill="#94a3b8"/>
+  <rect x="162" y="227" width="876" height="219" rx="40" fill="url(#case)" stroke="#b1bdcb" stroke-width="2"/>
+  <rect x="202" y="252" width="238" height="168" rx="18" fill="#374151"/>
+  <rect x="481" y="252" width="238" height="168" rx="18" fill="#374151"/>
+  <rect x="760" y="252" width="238" height="168" rx="18" fill="#374151"/>
+  <rect x="244" y="265" width="154" height="142" rx="9" fill="url(#screen)"/>
+  <rect x="523" y="265" width="154" height="142" rx="9" fill="url(#screen)"/>
+  <rect x="802" y="265" width="154" height="142" rx="9" fill="url(#screen)"/>
+  <rect x="284" y="296" width="74" height="53" rx="7" fill="none" stroke="#60a5fa" stroke-width="5"/>
+  <path d="M294 308 L321 328 L348 308" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linejoin="round"/>
+  <text x="321" y="384" text-anchor="middle" fill="#93c5fd" font-size="14">KEY 01</text>
+  <path d="M578 293 L578 346 L625 320 Z" fill="#4ade80"/>
+  <text x="600" y="384" text-anchor="middle" fill="#86efac" font-size="14">KEY 02</text>
+  <path d="M842 307 H870 L891 287 V351 L870 331 H842 Z" fill="#c084fc"/>
+  <path d="M903 300 Q927 319 903 338" fill="none" stroke="#c084fc" stroke-width="5" stroke-linecap="round"/>
+  <text x="879" y="384" text-anchor="middle" fill="#d8b4fe" font-size="14">KEY 03</text>
+  <text x="60" y="524" fill="#334155" font-size="17">Windows 11 · C# / .NET 10 · WPF · experimental WinUSB / PL2303HX transport</text>
+  <text x="60" y="554" fill="#64748b" font-size="14">Original schematic illustration — not a product photograph or a hardware test result.</text>
+</svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">Optimus mini three — WinUSB communication path</title>
+  <desc id="desc">The WPF or console client uses DeviceSession and WinUSB to communicate with a PL2303HX USB to UART bridge and the keyboard controller. Commands travel toward the device; ACK, key events and ID return to the session. OLEDs provide no documented optical or electrical telemetry.</desc>
+  <defs>
+    <marker id="out" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#2563eb"/></marker>
+    <marker id="back" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#059669"/></marker>
+  </defs>
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; fill: #111827; }
+    .node { fill: white; stroke: #cbd5e1; stroke-width: 1.5; }
+    .heading { font-size: 18px; font-weight: 600; }
+    .small { font-size: 14px; fill: #52647b; }
+    .send { stroke: #2563eb; stroke-width: 2; fill: none; marker-end: url(#out); }
+    .reply { stroke: #059669; stroke-width: 2; stroke-dasharray: 6 4; fill: none; marker-end: url(#back); }
+  </style>
+  <rect width="1200" height="700" rx="20" fill="#ffffff"/>
+  <text x="40" y="59" font-size="30" font-weight="700">How the WinUSB path works</text>
+  <text x="40" y="91" font-size="16" fill="#64748b">Logical data flow · COM and simulator are alternative transports, not additional layers.</text>
+  <rect x="30" y="130" width="680" height="210" rx="15" fill="#eff6ff"/>
+  <rect x="740" y="130" width="440" height="430" rx="15" fill="#f0fdf4"/>
+  <text x="48" y="158" font-size="14" font-weight="600" fill="#2563eb">WINDOWS PC</text>
+  <text x="760" y="158" font-size="14" font-weight="600" fill="#15803d">KEYBOARD HARDWARE</text>
+  <rect class="node" x="40" y="180" width="180" height="130" rx="10"/>
+  <text class="heading" x="60" y="210">WPF / Console</text>
+  <text class="small" x="60" y="239">RGB24 images</text>
+  <text class="small" x="60" y="263">Power / brightness</text>
+  <text class="small" x="60" y="287">Key-event consumer</text>
+  <rect class="node" x="280" y="180" width="180" height="130" rx="10"/>
+  <text class="heading" x="300" y="210">DeviceSession</text>
+  <text class="small" x="300" y="239">Codec + parser</text>
+  <text class="small" x="300" y="263">One command at a time</text>
+  <text class="small" x="300" y="287">ID check + heartbeat</text>
+  <rect class="node" x="520" y="180" width="180" height="130" rx="10"/>
+  <text class="heading" x="540" y="210">WinUSB</text>
+  <text class="small" x="540" y="239">Native USB transport</text>
+  <text class="small" x="540" y="263">winusb.sys binding</text>
+  <text class="small" x="540" y="287">Control + bulk I/O</text>
+  <rect class="node" x="760" y="180" width="180" height="130" rx="10"/>
+  <text class="heading" x="780" y="210">PL2303HX</text>
+  <text class="small" x="780" y="239">USB ↔ UART bridge</text>
+  <text class="small" x="780" y="263">1 Mbps · 8N1</text>
+  <text class="small" x="780" y="287">No flow control</text>
+  <rect class="node" x="1000" y="180" width="160" height="130" rx="10"/>
+  <text class="heading" x="1015" y="210">Controller</text>
+  <text class="small" x="1015" y="239">197-byte packets</text>
+  <text class="small" x="1015" y="263">Image buffers</text>
+  <text class="small" x="1015" y="287">Keys / ACK / ID</text>
+  <path class="send" d="M220 224 H280"/><path class="reply" d="M280 276 H220"/>
+  <path class="send" d="M460 224 H520"/><path class="reply" d="M520 276 H460"/>
+  <path class="send" d="M700 224 H760"/><path class="reply" d="M760 276 H700"/>
+  <path class="send" d="M940 224 H1000"/><path class="reply" d="M1000 276 H940"/>
+  <path class="send" d="M1080 310 V420"/>
+  <rect x="1015" y="350" width="130" height="28" rx="4" fill="white" fill-opacity=".95"/>
+  <text x="1080" y="369" text-anchor="middle" class="small">Display drive</text>
+  <rect class="node" x="1000" y="420" width="160" height="100" rx="10"/>
+  <text class="heading" x="1080" y="453" text-anchor="middle">3 × OLED</text>
+  <text class="small" x="1080" y="480" text-anchor="middle">96 × 96 pixels</text>
+  <text class="small" x="1080" y="503" text-anchor="middle">Physical output</text>
+  <text x="760" y="451" font-size="15" font-weight="600">3 physical keys</text>
+  <text class="small" x="760" y="478">Scanned by controller;</text>
+  <text class="small" x="760" y="500">events return over UART.</text>
+  <rect x="40" y="380" width="660" height="120" rx="10" fill="#fffbeb" stroke="#fde68a"/>
+  <text x="60" y="412" font-size="17" font-weight="600">A protocol ACK is not a display-health check.</text>
+  <text class="small" x="60" y="443">No documented framebuffer readback, OLED voltage or current query.</text>
+  <text class="small" x="60" y="474">The previews show intended pixels, not measured physical output.</text>
+  <path class="send" d="M40 581 H85"/>
+  <text x="100" y="586" font-size="15">Outbound: image data and control commands</text>
+  <path class="reply" d="M85 616 H40"/>
+  <text x="100" y="621" font-size="15">Inbound: ACK, key events and device ID</text>
+  <text x="40" y="663" font-size="14" fill="#64748b">Connection: sync zeros → complete initial ACK → Read ID → Ready. Faults require a fresh session.</text>
+</svg>
