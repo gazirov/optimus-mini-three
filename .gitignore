@@ -1,0 +1,28 @@
+**/bin/
+**/obj/
+.vs/
+TestResults/
+artifacts/
+*.user
+*.suo
+
+# Local research inputs: redistribution rights have not been established.
+/OptimusMiniLibrary/
+/OptimusMiniC#Example/
+/OptimusMiniPlugin/
+/*.zip
+/*.msi
+/OptimusMiniProtocol.doc
+/OptPlugin.h
+
+# Historical local research notes contain machine paths and outdated snapshots.
+# Current public documentation lives in docs/en/.
+/docs/0*.md
+/docs/hardware-check-*.md
+
+# Never publish local credentials or SDK downloads.
+.env
+.env.*
+!.env.example
+*.pfx
+*.key

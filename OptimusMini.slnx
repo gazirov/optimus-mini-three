@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OptimusMini.Protocol/OptimusMini.Protocol.csproj" />
+    <Project Path="src/OptimusMini.Device/OptimusMini.Device.csproj" />
+    <Project Path="src/OptimusMini.Diagnostic/OptimusMini.Diagnostic.csproj" />
+    <Project Path="src/OptimusMini.App/OptimusMini.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OptimusMini.Tests/OptimusMini.Tests.csproj" />
+  </Folder>
+</Solution>

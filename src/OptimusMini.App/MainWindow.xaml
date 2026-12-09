@@ -1,0 +1,84 @@
+<Window x:Class="OptimusMini.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Optimus mini · лаборатория" Width="1000" Height="850"
+        MinWidth="860" MinHeight="720" Background="#F1F4F8" FontFamily="Segoe UI">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="Optimus mini" FontSize="30" FontWeight="SemiBold" Foreground="#172A46" />
+            <TextBlock Text="Лаборатория устройства · 3 экрана / 96 × 96 / последовательный протокол" Foreground="#52647B" />
+        </StackPanel>
+        <StackPanel Grid.Row="1">
+            <WrapPanel IsEnabled="{Binding CanConfigure}">
+                <ComboBox ItemsSource="{Binding TransportModes}" SelectedItem="{Binding TransportMode}"
+                          Width="155" Margin="0,0,8,8" AutomationProperties.AutomationId="TransportMode" />
+                <ComboBox ItemsSource="{Binding Ports}" Text="{Binding PortName, UpdateSourceTrigger=PropertyChanged}"
+                          IsEditable="True" Width="135" Margin="0,0,8,8" VerticalContentAlignment="Center" />
+                <Button Content="Обновить порты" Command="{Binding RefreshPortsCommand}" />
+                <TextBox Text="{Binding UsbGuidText, UpdateSourceTrigger=PropertyChanged}" Width="270"
+                         ToolTip="Опционально: GUID интерфейса WinUSB после установки через Zadig" />
+                <CheckBox Content="DTR" IsChecked="{Binding Dtr}" />
+                <CheckBox Content="RTS" IsChecked="{Binding Rts}" />
+                <CheckBox Content="2 stop bits" IsChecked="{Binding TwoStopBits}" />
+            </WrapPanel>
+            <WrapPanel>
+                <Button Content="Подключить" Command="{Binding ConnectCommand}" AutomationProperties.AutomationId="ConnectButton" />
+                <Button Content="Отключить" Command="{Binding DisconnectCommand}" AutomationProperties.AutomationId="DisconnectButton" />
+                <Button Content="Отменить операцию" Command="{Binding CancelCommand}" />
+                <TextBlock Text="{Binding Status}" AutomationProperties.AutomationId="SessionStatus" VerticalAlignment="Center" Margin="4,0,0,8" FontWeight="SemiBold" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Error}" TextWrapping="Wrap" Foreground="#AC2430" Margin="0,0,0,8" />
+        </StackPanel>
+        <ItemsControl Grid.Row="2" ItemsSource="{Binding Screens}" Margin="0,4,0,16">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="White" CornerRadius="12" Padding="16" Margin="0,0,12,0" BorderBrush="#DDE4EF" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <Border Background="#101828" Padding="10" HorizontalAlignment="Left" CornerRadius="8">
+                                <Image Source="{Binding Preview}" Width="144" Height="144" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            </Border>
+                            <TextBlock Text="Целевое изображение RGB24" Foreground="#65758B" Margin="0,8,0,8" />
+                            <WrapPanel>
+                                <Button Content="Картинка…" Command="{Binding LoadImageCommand}" />
+                                <Button Content="Шаблон" Command="{Binding PatternCommand}" />
+                            </WrapPanel>
+                            <Button Content="Нажать в имитаторе" Command="{Binding PressCommand}" AutomationProperties.AutomationId="SimulatedPress" />
+                            <TextBlock Text="{Binding PressCount, StringFormat=Нажатий: {0}}" AutomationProperties.AutomationId="PressCount" Foreground="#52647B" />
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <WrapPanel Grid.Row="3">
+            <Button Content="Передать 3 изображения" Command="{Binding UploadCommand}" AutomationProperties.AutomationId="UploadButton" />
+            <Button Content="Ping" Command="{Binding PingCommand}" />
+            <Button Content="Прочитать ID" Command="{Binding ReadIdCommand}" />
+            <Button Content="OLED вкл." Command="{Binding PowerOnCommand}" />
+            <Button Content="OLED выкл." Command="{Binding PowerOffCommand}" />
+            <ComboBox ItemsSource="{Binding BrightnessValues}" SelectedItem="{Binding Brightness}" Width="65" Margin="0,0,8,8" VerticalContentAlignment="Center" />
+            <Button Content="Яркость" Command="{Binding BrightnessCommand}" />
+        </WrapPanel>
+        <StackPanel Grid.Row="4">
+            <WrapPanel>
+                <Button Content="Ошибка checksum → ping" Command="{Binding BadChecksumCommand}" />
+                <Button Content="Нет ответа → ping" Command="{Binding TimeoutCommand}" />
+                <Button Content="Обрыв → ping" Command="{Binding DropCommand}" />
+                <Button Content="Сохранить настройки" Command="{Binding SaveCommand}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding TracePath}" TextWrapping="Wrap" Foreground="#52647B" Margin="0,0,0,8" />
+        </StackPanel>
+        <ListBox Grid.Row="5" ItemsSource="{Binding Logs}" FontFamily="Consolas" FontSize="12"
+                 Background="#142236" Foreground="#DCE7F7" BorderThickness="0" Padding="8"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+    </Grid>
+</Window>

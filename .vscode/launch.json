@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "WPF laboratory",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/OptimusMini.App/bin/Debug/net10.0-windows/OptimusMini.App.dll",
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole"
+    },
+    {
+      "name": "Simulator smoke + ID",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/OptimusMini.Diagnostic/bin/Debug/net10.0/OptimusMini.Diagnostic.dll",
+      "args": ["--simulate", "--smoke", "--id", "--trace-dir", "artifacts/traces"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Simulator checksum fault",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/OptimusMini.Diagnostic/bin/Debug/net10.0/OptimusMini.Diagnostic.dll",
+      "args": ["--simulate", "--smoke", "--fault", "checksum", "--no-keep-alive", "--latency-ms", "0"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}

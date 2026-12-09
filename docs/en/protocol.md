@@ -1,0 +1,93 @@
+# Protocol and transport notes
+
+This is a working specification inferred from the historical vendor protocol document and examples. Physical display correctness is not yet demonstrated. It is not a firmware specification or a promise of compatibility with every hardware revision.
+
+## Layers
+
+`WPF/console → DeviceSession → IDeviceTransport → simulator / COM / WinUSB-HX`
+
+WinUSB replaces the serial driver binding, not the keyboard controller. The transport configures the PL2303HX bridge; the keyboard still receives a serial byte stream at 1,000,000 baud, 8N1, without flow control.
+
+The HX setup follows the control-transaction sequence and divisor encoding described by the Linux PL2303 implementation. At 1 Mbps the seven line-coding bytes are `80 01 00 80 00 00 08`, using the HX divisor form rather than an assumed direct baud value. See `Pl2303HxProtocol.cs` for the exact transactions and descriptor checks. Bulk endpoints are discovered, not hardcoded; the observed unit used IN `83` / OUT `02`. The interrupt endpoint is UART status, **not key input or OLED telemetry**.
+
+## Packets
+
+Each command is **197 bytes**:
+
+| Offset | Length | Meaning |
+| --- | --- | --- |
+| 0 | 1 | Command |
+| 1 | 1 | Screen number or argument |
+| 2 | 2 | Big-endian byte offset |
+| 4 | 192 | Data |
+| 196 | 1 | Additive sum of bytes 0–195, modulo 256 |
+
+Screen numbers are 1–3. Hex values below are hexadecimal; brightness values are decimal.
+
+| Command | Argument | Operation |
+| --- | --- | --- |
+| `00` | 0 | Ping |
+| `01` | Screen | Upload one 192-byte row at the supplied offset |
+| `02` | 0 | OLED ON |
+| `03` | 0 | OLED OFF |
+| `04` | Screen | Show the buffered image |
+| `08` | 0 | Read device ID |
+| `09` | 20, 40 or 60 | Set documented brightness value |
+
+Unused fields in normal control packets are zero. No 0–100 brightness scale is established.
+
+## Responses
+
+| Bytes | Meaning |
+| --- | --- |
+| `00 SS` | ACK with the device's computed checksum |
+| `01 KK` | Key event, KK = 1, 2 or 3 |
+| `02 HH LL` | Device ID, `(HH << 8) | LL` |
+
+Reads may split messages into single bytes or combine messages. One reader owns the stream and maintains parser state; key events can arrive between command responses. Repeated KEY events are raw firmware events, not necessarily distinct presses.
+
+There are no documented voltage/current queries, display-health responses, framebuffer readback, or key-up messages in this implementation. A checksum ACK is not optical feedback.
+
+## Synchronization and failure policy
+
+The original procedure sends zeros until an ACK header appears, then consumes the second byte. That byte need not be zero: a partially transmitted old packet can have a nonzero sum.
+
+The current session:
+
+1. Bounds opening/synchronization by a global deadline and maximum sync-byte count.
+2. Sends individual zero bytes at the configured interval.
+3. Stops sending on the parsed ACK header, then consumes the complete initial ACK without requiring checksum zero.
+4. Sends a **Read ID** command with checksum `08` and requires an ID response before `Ready`.
+
+A ping consists entirely of zeros and can appear successful even after extra sync bytes shift the device's packet boundary. The ID probe avoids treating such a ping as proof of alignment. An ACK alone, including ACK `08`, is insufficient.
+
+An increased gap (`--sync-gap-ms 40`) lowers the chance of sending extra zeros before delayed USB input arrives. It does **not** make recovery infallible. If alignment verification fails, the session faults; it does not attempt blind recovery and upload anyway.
+
+ID without ACK and ACK `08` before ID are supported. A separate ACK after ID remains a compatibility limitation. The latest ID-required connection revision has not been physically validated.
+
+Ordinary commands retain strict checksum checks. A timeout, mismatch, unexpected/late response, or cancellation of an in-flight command makes ACK ownership uncertain. There are no transaction IDs: dispose the session and create a new one. Do not retry blindly on the old stream.
+
+## Images
+
+- 96 × 96 pixels per screen.
+- Public input: top-down RGB24, 27,648 bytes.
+- Wire image: 18,432 bytes, 96 rows × 192 bytes.
+- Row offset = row × 192: `0000`, `00C0`, …, `4740`.
+- Upload all rows, then send `04 screen`.
+
+The implementation reproduces the historical reversal of both row and column order. For an RGB24 pixel:
+
+```text
+wire[0] = (B & F8) | (G >> 5)
+wire[1] = ((G & 1C) << 3) | (R >> 3)
+```
+
+Diagnostic solid pixels: black `0000`, white `FFFF`, red `001F`, green `07E0`, blue `F800`. White is unaffected by channel swapping or orientation.
+
+No gamma/temperature correction is applied in the diagnostic profile. Visual color order/orientation needs verification on a known-good display.
+
+## Keep-alive
+
+The historical helper describes automatic display power-off after roughly 12 seconds without commands and sends ping approximately once per second. It uploads images when they change rather than continuously repainting them.
+
+The session normally sends a one-second heartbeat. Experimental repeated-show/reload modes replace heartbeat with their own traffic. OLED OFF on disposal is best-effort, with a short deadline; a shutdown warning should be inspected separately from the main test result.
